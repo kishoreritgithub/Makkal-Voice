@@ -1,0 +1,31 @@
+{
+  "name": "makkal-voice",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Voice-first follow-up for public grievances (prototype, synthetic data only)",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "node server/proxy.mjs",
+    "start": "node server/proxy.mjs",
+    "check:api": "node server/check.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.17",
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
+    "@stylexjs/stylex": "^0.19.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

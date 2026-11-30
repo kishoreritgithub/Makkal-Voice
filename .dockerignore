@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.git
+.claude
+.backup-before-spec-alignment
+test
+*.md

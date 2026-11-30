@@ -1,0 +1,57 @@
+/* Layout rules only. Colors, spacing and radii come from Astryx design tokens, never hardcoded. */
+html, body, #root { height: 100%; }
+body { background: var(--color-background-body); color: var(--color-text-primary); }
+
+/* the app frame: banner on top, then a Layout that fills the rest */
+.mv-root { height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+.mv-frame { flex: 1; min-height: 0; position: relative; }
+.mv-grow { flex: 1 1 280px; min-width: 220px; }
+.mv-voice { flex: 1 1 360px; max-width: 640px; }
+.mv-fill { flex: 1; min-width: 0; }
+
+/* script fallback: the theme font (Figtree) is Latin; Tamil and Devanagari fall back to system fonts */
+:lang(ta) { font-family: var(--font-family-body, inherit), 'Noto Sans Tamil', 'Nirmala UI', Latha, sans-serif; }
+:lang(hi) { font-family: var(--font-family-body, inherit), 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif; }
+
+/* queue */
+.mv-queue-head { padding: var(--spacing-4); }
+.mv-row-flags { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-top: var(--spacing-1); }
+
+/* two records side by side: official vs the citizen's own words */
+.mv-quote {
+  margin: 0; padding: var(--spacing-2) var(--spacing-3);
+  border-inline-start: 3px solid var(--color-border-emphasized);
+  background: var(--color-background-muted);
+  border-radius: var(--radius-element);
+  overflow-wrap: anywhere;
+}
+.mv-transcript { margin: 0; padding-inline-start: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-1); }
+.mv-code { font-size: 0.8em; overflow-wrap: anywhere; }
+.mv-panel-pad { padding: var(--spacing-5); min-width: 0; }
+.mv-scroll { overflow-y: auto; min-height: 0; }
+
+/* ---- simulated call ---- */
+.mv-call { display: flex; flex-direction: column; height: min(760px, calc(94dvh - 270px)); min-height: 380px; }
+.mv-call-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mv-center { margin: auto 0; text-align: center; padding: var(--spacing-6); }
+.mv-dock { display: flex; flex-direction: column; gap: var(--spacing-3); width: 100%; }
+.mv-mic-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--spacing-3); }
+.mv-mic-row > :first-child { justify-self: start; }
+.mv-mic-row > :last-child { justify-self: end; }
+.mv-mic-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); }
+
+/* microphone: an Astryx IconButton with a state ring that follows the input level */
+.mv-mic { position: relative; }
+.mv-mic::after {
+  content: ''; position: absolute; inset: calc(var(--spacing-1) * -1); border-radius: var(--radius-full);
+  border: 3px solid transparent; pointer-events: none;
+  transform: scale(calc(1 + var(--lvl, 0) * 0.3)); transition: transform 0.08s linear;
+}
+.mv-mic--calibrating::after { border-color: var(--color-border-emphasized); }
+.mv-mic--listening::after { border-color: currentColor; opacity: 0.45; animation: mv-pulse 1.2s ease-in-out infinite; }
+.mv-mic--speaking::after { border-color: var(--color-accent); opacity: 0.6; animation: mv-pulse 1.6s ease-in-out infinite; }
+@keyframes mv-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .mv-mic::after { animation: none !important; transition: none; } }
+
+.mv-keypad-display { text-align: center; letter-spacing: 0.12em; }
+.mv-keypad-pad { color: var(--color-text-placeholder, var(--color-text-secondary)); }
