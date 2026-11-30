@@ -301,6 +301,7 @@ export default function Detail({ c, st, ask, startCall, dictationSignal }) {
       <div className="mv-panel-pad">
         {tab === 'records' && (
           <Grid columns={{ minWidth: 300, max: 2 }} gap={4}>
+            <div className="mv-record mv-record--official">
             <Section variant="section" padding={4}>
               <VStack gap={3}>
                 <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
@@ -323,8 +324,11 @@ export default function Detail({ c, st, ask, startCall, dictationSignal }) {
                 <MarkComplete key={`mc-${c.id}-${c.status}`} c={c} ask={ask} />
               </VStack>
             </Section>
+            </div>
 
-            <Section variant="muted" padding={4}>
+            {/* same white card as the official record, but with a dashed edge: visibly its own, visibly unofficial */}
+            <div className="mv-record mv-record--citizen">
+            <Section variant="section" padding={4}>
               <VStack gap={3}>
                 <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
                   <Heading level={3}>Citizen's own statements</Heading>
@@ -375,6 +379,7 @@ export default function Detail({ c, st, ask, startCall, dictationSignal }) {
                 )}
               </VStack>
             </Section>
+            </div>
           </Grid>
         )}
 

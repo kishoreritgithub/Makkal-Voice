@@ -93,8 +93,20 @@ function VoiceBar({ onCommand }) {
   )
 }
 
+// true on large screens (the root text size steps up there, so the queue panel needs more room)
+function useWide(px = 1200) {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= px)
+  useEffect(() => {
+    const on = () => setWide(window.innerWidth >= px)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [px])
+  return wide
+}
+
 // ------------------------------------------------------------------ page
 export default function Dashboard({ mode = 'light', onMode = () => {} }) {
+  const wide = useWide()
   const [, setTick] = useState(0)
   useEffect(() => store.subscribe(() => setTick((x) => x + 1)), [])
   const st = store.getState()
@@ -172,8 +184,9 @@ export default function Dashboard({ mode = 'light', onMode = () => {} }) {
         <VStack gap={2} align="end">
           <HStack gap={1} wrap="wrap" justify="end">
             <Token size="sm" color="gray" label={`Signed in: ${OFFICIAL} (synthetic)`} />
-            <Token size="sm" color={services?.sarvam ? 'green' : 'yellow'} label={`Speech: ${services == null ? '…' : services.sarvam ? 'Sarvam' : 'key not set → browser speech'}`} />
-            <Token size="sm" color={services?.claude ? 'green' : 'yellow'} label={`AI: ${services == null ? '…' : services.claude ? 'Claude' : 'key not set → rule-based'}`} />
+            {/* a missing key is a normal fallback, not a warning: neutral when unset, green when configured */}
+            <Token size="sm" color={services?.sarvam ? 'green' : 'gray'} label={`Speech: ${services == null ? '…' : services.sarvam ? 'Sarvam' : 'key not set → browser speech'}`} />
+            <Token size="sm" color={services?.claude ? 'green' : 'gray'} label={`AI: ${services == null ? '…' : services.claude ? 'Claude' : 'key not set → rule-based'}`} />
           </HStack>
           <HStack gap={3} vAlign="center">
             <Switch label="Dark mode" value={mode === 'dark'} onChange={(on) => onMode(on ? 'dark' : 'light')} />
@@ -185,7 +198,7 @@ export default function Dashboard({ mode = 'light', onMode = () => {} }) {
   )
 
   const queue = (
-    <LayoutPanel width={340} hasDivider padding={0}>
+    <LayoutPanel width={wide ? 410 : 340} hasDivider padding={0}>
       <VStack gap={0}>
         <div className="mv-queue-head">
           <VStack gap={3}>
@@ -204,7 +217,7 @@ export default function Dashboard({ mode = 'light', onMode = () => {} }) {
         </div>
         <Divider />
         {list.length ? (
-          <List hasDividers edge="flush" header={undefined}>
+          <List hasDividers density="spacious">
             {list.map((c) => {
               const ps = pendingStatements(st, c.id).length
               return (
@@ -247,7 +260,12 @@ export default function Dashboard({ mode = 'light', onMode = () => {} }) {
         <Layout
           header={header}
           start={queue}
-          content={<LayoutContent padding={0}><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></LayoutContent>}
+          content={
+            <LayoutContent padding={0}>
+              {/* a readable column on wide screens instead of text stretched across 1900 px */}
+              <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
+            </LayoutContent>
+          }
         />
       </div>
       {pending && <ConfirmDialog {...pending} onCancel={() => setPending(null)} onConfirm={() => { pending.onConfirm(); setPending(null) }} />}

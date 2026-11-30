@@ -13,6 +13,18 @@ body { background: var(--color-background-body); color: var(--color-text-primary
 :lang(ta) { font-family: var(--font-family-body, inherit), 'Noto Sans Tamil', 'Nirmala UI', Latha, sans-serif; }
 :lang(hi) { font-family: var(--font-family-body, inherit), 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif; }
 
+/* readability: Astryx sizes everything in rem, so one root-size step scales every component together */
+@media (min-width: 1200px) { html { font-size: 112.5%; } }
+
+/* the selected grievance: a readable column, centered on wide screens */
+.mv-detail { max-width: 1180px; margin-inline: auto; width: 100%; }
+
+/* the two record cards: equal height, a visible container each. Dashed edge = the citizen's own words (not official). */
+.mv-record { display: flex; min-width: 0; border-radius: var(--radius-container); }
+.mv-record > * { flex: 1; min-width: 0; border-radius: inherit; }
+.mv-record--official { border: 1px solid var(--color-border); }
+.mv-record--citizen { border: 1px dashed var(--color-border-emphasized); }
+
 /* queue */
 .mv-queue-head { padding: var(--spacing-4); }
 .mv-row-flags { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-top: var(--spacing-1); }
