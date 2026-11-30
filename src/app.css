@@ -1,10 +1,124 @@
-/* Layout rules only. Colors, spacing and radii come from Astryx design tokens, never hardcoded. */
+/* Layout rules, plus the brand layer from the team's Bolt design (navy + teal, Sora + Public Sans).
+   Brand colors are defined once here; everything else comes from Astryx design tokens. */
+:root {
+  --mv-navy: #17365d;
+  --mv-navy-2: #21477a;
+  --mv-navy-ink: #0f2643;
+  --mv-teal: #1a9c8b;
+  --mv-teal-strong: #147d6f;
+  --mv-on-navy: #d5e0ee;
+  --mv-on-navy-muted: #9fb3cf;
+}
+
+/* re-theme Astryx: accent = brand navy (primary buttons, selection), brand fonts, cool page background */
+[data-astryx-theme="neutral"] {
+  --color-accent: light-dark(#17365d, #a9c4ea) !important;
+  --color-on-accent: light-dark(#ffffff, #0e1a2b) !important;
+  --color-accent-muted: light-dark(#d6e0ee, #2a3b55) !important;
+  --color-background-body: light-dark(#f6f8fb, #1b1b1b) !important;
+  --font-family-body: 'Public Sans', 'Nirmala UI', system-ui, sans-serif !important;
+  --font-family-heading: 'Sora', 'Public Sans', 'Nirmala UI', system-ui, sans-serif !important;
+}
+
 html, body, #root { height: 100%; }
 body { background: var(--color-background-body); color: var(--color-text-primary); }
 
-/* the app frame: banner on top, then a Layout that fills the rest */
+/* the app frame: banner on top, then the navy sidebar beside a Layout that fills the rest */
 .mv-root { height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
-.mv-frame { flex: 1; min-height: 0; position: relative; }
+.mv-shell { flex: 1; min-height: 0; display: flex; }
+.mv-frame { flex: 1; min-height: 0; min-width: 0; position: relative; }
+
+/* ---- navy sidebar ---- */
+.mv-side {
+  width: 248px; flex: none; display: flex; flex-direction: column; gap: 6px;
+  background: var(--mv-navy); color: var(--mv-on-navy); padding: 20px 12px 16px; overflow-y: auto;
+}
+.mv-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 18px; }
+.mv-logo {
+  width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center;
+  background: var(--mv-teal); color: #fff;
+}
+.mv-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.mv-brand-text b { font-family: var(--font-family-heading); font-weight: 700; color: #fff; font-size: 1.05rem; }
+.mv-brand-text small { color: var(--mv-on-navy-muted); font-size: 0.78rem; }
+.mv-side-label {
+  margin: 6px 10px 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--mv-on-navy-muted);
+}
+.mv-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.mv-nav-item {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  border: 0; border-radius: 10px; padding: 9px 12px; background: transparent; color: var(--mv-on-navy);
+  font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer;
+}
+.mv-nav-item:hover { background: var(--mv-navy-2); color: #fff; }
+.mv-nav-item.is-active { background: #fff; color: var(--mv-navy); font-weight: 600; }
+.mv-nav-item:focus-visible, .mv-side-btn:focus-visible, .mv-signin-btn:focus-visible { outline: 2px solid var(--mv-teal); outline-offset: 2px; }
+.mv-nav-count {
+  min-width: 1.6rem; text-align: center; border-radius: 999px; padding: 1px 8px; font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.12);
+}
+.mv-nav-item.is-active .mv-nav-count { background: #e6edf6; color: var(--mv-navy); }
+.mv-nav-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mv-nav-icon { width: 18px; height: 18px; flex: none; }
+
+/* the call action uses the design's teal (darkened to keep white text at 4.5:1 contrast) */
+.mv-actions > :first-child { --color-accent: var(--mv-teal-strong); --color-on-accent: #ffffff; }
+.mv-side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 10px; }
+.mv-user { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.mv-avatar {
+  width: 36px; height: 36px; flex: none; border-radius: 999px; display: grid; place-items: center;
+  background: #fff; color: var(--mv-navy); font-weight: 700; font-size: 0.8rem;
+}
+.mv-side-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-side-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: var(--mv-on-navy);
+  border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.mv-side-btn:hover { background: var(--mv-navy-2); color: #fff; }
+@media (max-width: 1000px) { .mv-side { width: 210px; } }
+
+/* ---- sign-in ---- */
+.mv-signin { min-height: 100dvh; display: grid; grid-template-columns: 1.05fr 1fr; background: var(--color-background-body); }
+.mv-signin-hero {
+  background: var(--mv-navy); color: var(--mv-on-navy); padding: 40px 56px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+}
+.mv-signin-hero .mv-brand { padding: 0; }
+.mv-hero-body { display: flex; flex-direction: column; gap: 22px; max-width: 40rem; }
+.mv-signin-hero h1 {
+  margin: 0; color: #fff; font-family: var(--font-family-heading); font-weight: 700;
+  font-size: clamp(2rem, 3.4vw, 3.3rem); line-height: 1.15;
+}
+.mv-hero-text { margin: 0; line-height: 1.65; font-size: 1.02rem; color: var(--mv-on-navy); }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mv-chip { border-radius: 999px; padding: 4px 14px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 0.88rem; }
+.mv-hero-note { margin: 0; max-width: 40rem; font-size: 0.82rem; line-height: 1.5; color: var(--mv-on-navy-muted); }
+.mv-signin-main { display: flex; align-items: center; justify-content: center; padding: 32px; }
+.mv-signin-card {
+  width: min(460px, 100%); display: flex; flex-direction: column; gap: 18px; padding: 30px;
+  background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(23, 54, 93, 0.08);
+}
+.mv-signin-title { margin: 0 0 4px; font-family: var(--font-family-heading); font-weight: 700; font-size: 1.45rem; color: var(--color-text-primary); }
+.mv-signin-sub, .mv-signin-hint { margin: 0; color: var(--color-text-secondary); line-height: 1.5; font-size: 0.92rem; }
+.mv-role {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px;
+  border: 2px solid var(--mv-teal); background: color-mix(in srgb, var(--mv-teal) 7%, var(--color-background-surface));
+  line-height: 1.45;
+}
+.mv-role span { color: var(--color-text-secondary); font-size: 0.9rem; }
+.mv-role small { color: var(--color-text-secondary); font-size: 0.8rem; }
+.mv-signin-btn {
+  border: 0; border-radius: 10px; padding: 13px 16px; background: var(--mv-navy); color: #fff;
+  font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer;
+}
+.mv-signin-btn:hover { background: var(--mv-navy-ink); }
+.mv-signin-hint { padding: 10px 12px; border-radius: 10px; background: var(--color-background-muted); font-size: 0.85rem; }
+@media (max-width: 860px) {
+  .mv-signin { grid-template-columns: 1fr; }
+  .mv-signin-hero { padding: 28px 24px; }
+}
 .mv-grow { flex: 1 1 280px; min-width: 220px; }
 .mv-voice { flex: 1 1 360px; max-width: 640px; }
 .mv-fill { flex: 1; min-width: 0; }
