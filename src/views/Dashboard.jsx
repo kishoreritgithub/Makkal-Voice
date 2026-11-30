@@ -10,6 +10,8 @@ import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Icon } from '@astryxdesign/core/Icon'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { Selector } from '@astryxdesign/core/Selector'
+import { Switch } from '@astryxdesign/core/Switch'
 import { Token } from '@astryxdesign/core/Token'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Divider } from '@astryxdesign/core/Divider'
@@ -28,7 +30,6 @@ import {
   FILTERS, OFFICIAL, STATUS_DOT, STATUS_SHORT, TODAY, dueFollowUp, filterCounts, matches, pendingStatements,
 } from '../lib/dashboardModel.js'
 import DemoBanner from '../components/DemoBanner.jsx'
-import PhoneIcon from '../components/PhoneIcon.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Detail from './Detail.jsx'
 import CallScreen from './CallScreen.jsx'
@@ -92,57 +93,6 @@ function VoiceBar({ onCommand }) {
   )
 }
 
-// ------------------------------------------------------------------ navy sidebar (team's Bolt design)
-// The navigation items are the queue filters that exist in this prototype; nothing links to a page
-// that is not built.
-function Sidebar({ filter, onFilter, counts, mode, onMode, onReset, onSignOut }) {
-  return (
-    <nav className="mv-side" aria-label="Grievance views">
-      <div className="mv-brand">
-        <span className="mv-logo"><PhoneIcon width="20" height="20" /></span>
-        <span className="mv-brand-text">
-          <b>Makkal Voice</b>
-          <small>Grievance Follow-Up</small>
-        </span>
-      </div>
-
-      <p className="mv-side-label">Grievances</p>
-      <ul className="mv-nav">
-        {FILTERS.map((f) => (
-          <li key={f.value}>
-            <button
-              type="button"
-              className={`mv-nav-item${filter === f.value ? ' is-active' : ''}`}
-              aria-current={filter === f.value ? 'page' : undefined}
-              onClick={() => onFilter(f.value)}
-            >
-              <span>{f.label}</span>
-              <span className="mv-nav-count">{counts[f.value]}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mv-side-foot">
-        <div className="mv-user">
-          <span className="mv-avatar" aria-hidden="true">DO</span>
-          <span className="mv-brand-text">
-            <b>{OFFICIAL}</b>
-            <small>Department Official · synthetic</small>
-          </span>
-        </div>
-        <div className="mv-side-actions">
-          <button type="button" className="mv-side-btn" onClick={() => onMode(mode === 'dark' ? 'light' : 'dark')}>
-            {mode === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
-          <button type="button" className="mv-side-btn" onClick={onReset}>Reset demo data</button>
-          <button type="button" className="mv-side-btn" onClick={onSignOut}>Sign out</button>
-        </div>
-      </div>
-    </nav>
-  )
-}
-
 // true on large screens (the root text size steps up there, so the queue panel needs more room)
 function useWide(px = 1200) {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= px)
@@ -155,7 +105,7 @@ function useWide(px = 1200) {
 }
 
 // ------------------------------------------------------------------ page
-export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut = () => {} }) {
+export default function Dashboard({ mode = 'light', onMode = () => {} }) {
   const wide = useWide()
   const [, setTick] = useState(0)
   useEffect(() => store.subscribe(() => setTick((x) => x + 1)), [])
@@ -227,18 +177,20 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
     <LayoutHeader hasDivider padding={3}>
       <HStack gap={5} vAlign="start" wrap="wrap">
         <VStack gap={0}>
-          <Heading level={1}>Grievance follow-up</Heading>
-          <Text type="supporting" color="secondary" display="block">
-            Grievances already on the portal · <span lang="ta">மக்கள் குரல்</span>
-          </Text>
+          <Heading level={1}><span lang="ta">மக்கள் குரல்</span> <Text type="large" color="secondary" weight="medium">Makkal Voice</Text></Heading>
+          <Text type="supporting" color="secondary" display="block">Officials' dashboard · follow-up on grievances already on the portal</Text>
         </VStack>
         <div className="mv-grow mv-voice"><VoiceBar onCommand={onCommand} /></div>
         <VStack gap={2} align="end">
           <HStack gap={1} wrap="wrap" justify="end">
-            <Token size="sm" color="orange" label="Simulated" />
+            <Token size="sm" color="gray" label={`Signed in: ${OFFICIAL} (synthetic)`} />
             {/* a missing key is a normal fallback, not a warning: neutral when unset, green when configured */}
             <Token size="sm" color={services?.sarvam ? 'green' : 'gray'} label={`Speech: ${services == null ? '…' : services.sarvam ? 'Sarvam' : 'key not set → browser speech'}`} />
             <Token size="sm" color={services?.claude ? 'green' : 'gray'} label={`AI: ${services == null ? '…' : services.claude ? 'Claude' : 'key not set → rule-based'}`} />
+          </HStack>
+          <HStack gap={3} vAlign="center">
+            <Switch label="Dark mode" value={mode === 'dark'} onChange={(on) => onMode(on ? 'dark' : 'light')} />
+            <Button size="sm" variant="ghost" label="Reset demo data" onClick={() => { store.reset(); setSelId(store.getState().complaints[0].id) }} />
           </HStack>
         </VStack>
       </HStack>
@@ -251,9 +203,16 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
         <div className="mv-queue-head">
           <VStack gap={3}>
             <HStack justify="between" vAlign="center">
-              <Heading level={2}>{FILTERS.find((f) => f.value === filter)?.label || 'Grievances'}</Heading>
+              <Heading level={2}>Grievances</Heading>
               <Badge label={list.length} />
             </HStack>
+            <Selector
+              label="Filter"
+              isLabelHidden
+              value={filter}
+              onChange={setFilter}
+              options={FILTERS.map((f) => ({ value: f.value, label: `${f.label} (${counts[f.value]})` }))}
+            />
           </VStack>
         </div>
         <Divider />
@@ -297,28 +256,17 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
   return (
     <div className="mv-root">
       <DemoBanner />
-      <div className="mv-shell">
-        <Sidebar
-          filter={filter}
-          onFilter={setFilter}
-          counts={counts}
-          mode={mode}
-          onMode={onMode}
-          onReset={() => { store.reset(); setSelId(store.getState().complaints[0].id) }}
-          onSignOut={onSignOut}
+      <div className="mv-frame">
+        <Layout
+          header={header}
+          start={queue}
+          content={
+            <LayoutContent padding={0}>
+              {/* a readable column on wide screens instead of text stretched across 1900 px */}
+              <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
+            </LayoutContent>
+          }
         />
-        <div className="mv-frame">
-          <Layout
-            header={header}
-            start={queue}
-            content={
-              <LayoutContent padding={0}>
-                {/* a readable column on wide screens instead of text stretched across 1900 px */}
-                <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
-              </LayoutContent>
-            }
-          />
-        </div>
       </div>
       {pending && <ConfirmDialog {...pending} onCancel={() => setPending(null)} onConfirm={() => { pending.onConfirm(); setPending(null) }} />}
       {call && <CallScreen key={`${call.complaintId}-${call.direction}`} {...call} onClose={() => setCall(null)} />}

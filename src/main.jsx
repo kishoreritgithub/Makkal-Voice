@@ -5,12 +5,6 @@ import { createRoot } from 'react-dom/client'
 import '@astryxdesign/core/reset.css'
 import '@astryxdesign/core/astryx.css'
 import './astryx-themes'
-// brand type from the team's design: Public Sans (text) and Sora (headings), bundled locally (no CDN)
-import '@fontsource/public-sans/400.css'
-import '@fontsource/public-sans/600.css'
-import '@fontsource/public-sans/700.css'
-import '@fontsource/sora/600.css'
-import '@fontsource/sora/700.css'
 import './app.css'
 import App from './App.jsx'
 

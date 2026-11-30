@@ -33,8 +33,7 @@ typed box, keypad and buttons.
 
 The clock is fixed at **26 Nov 2026, 10:15** so every line is reproducible.
 
-1. **Sign in, then the dashboard.** *Sign in as Department Official* (demo account, no password). The navy
-   sidebar holds the queue filters (follow-ups due, needs review, awaiting citizen, update awaited).
+1. **Dashboard.** Queue with filters (follow-ups due, needs review, awaiting citizen, update awaited).
    Open `TN-2026-04817` (water, Tamil).
 2. **Official publishes an update.** Pick "Work has started" → *Review & publish* → a confirmation box
    explains exactly what will happen → *Publish update*. (Voice: "Dictate a note", then edit and confirm.)
@@ -116,9 +115,6 @@ React 19 + Vite; Node 22 server; state in the browser's `localStorage` (no datab
 fonts, no CDN). The dashboard follows Astryx's layout rules: a header region, a side panel with the queue, grievances
 as rows rather than cards, `Section` as the container, `Token`/`StatusDot` for status, `Dialog` for confirmations,
 the `Chat` components for the call transcript, and toasts for confirmations. Light by default with a dark-mode switch.
-On top of Astryx sits a brand layer taken from the team's own design: a demo sign-in screen (one synthetic Department
-Official account, no password), a navy sidebar whose items are the queue filters, a teal mark, and Sora + Public Sans
-type (bundled with `@fontsource`, no CDN). Citizens never sign in; their only interface is the phone call.
 Custom CSS (`src/app.css`) is layout only and uses Astryx tokens, never hardcoded colors. The UI packages are dev
 dependencies: they are bundled by Vite, so the runtime image carries only the small Node server.
 
