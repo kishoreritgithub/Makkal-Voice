@@ -254,31 +254,42 @@ export default function Detail({ c, st, ask, startCall, dictationSignal }) {
     <VStack gap={0}>
       <Section variant="transparent" padding={5} dividers={['bottom']}>
         <VStack gap={4}>
-          <HStack justify="between" vAlign="start" gap={4} wrap="wrap">
-            <VStack gap={1}>
-              <HStack gap={2} vAlign="center">
+          {/* summary card: who/what/where on the left, every action in one column on the right */}
+          <div className="mv-summary">
+            <VStack gap={3}>
+              <HStack gap={2} vAlign="center" wrap="wrap">
                 <StatusDot variant={STATUS_DOT[c.status]} label={STATUS_LABEL[c.status].en} />
                 <Heading level={2}>{c.id}</Heading>
+                <Token color={STATUS_TOKEN[c.status]} label={STATUS_LABEL[c.status].en} />
+                {review && <Token color="gray" label="Review period" />}
               </HStack>
-              <Text type="supporting" color="secondary">
-                {TYPES[c.type].en} · filed {fmtDate(c.filed, 'en')} · citizen language <span lang={c.lang}>{LANGS[c.lang].chip}</span>
-              </Text>
+              {c.note && (
+                <p className="mv-note">
+                  <span className="mv-note-label">Latest official note</span>
+                  <span lang={c.note.lang}>“{c.note.text}”</span>
+                </p>
+              )}
+              <div className="mv-meta">
+                <span><b>{TYPES[c.type].en}</b></span>
+                <span>Language <b lang={c.lang}>{LANGS[c.lang].chip}</b></span>
+                <span>Filed <b>{fmtDate(c.filed, 'en')}</b></span>
+                <span>Assigned <b>{c.assignedTo ? c.assignedTo.en : 'not yet'}</b></span>
+                <span>Mobile <b>••••••{c.mobile.slice(-4)}</b></span>
+              </div>
+              <MetadataList columns="multi" orientation="vertical">
+                <MetadataListItem label="Department">{DEPARTMENT.name}</MetadataListItem>
+                <MetadataListItem label="Next follow-up">{f ? `${fmtDate(f.date, 'en')} · ${windowById(f.windowId)?.label}` : 'None scheduled'}</MetadataListItem>
+                {review && <MetadataListItem label="Review period">until {fmtDate(eligibleOn(c), 'en')}: routine status enquiries not yet eligible</MetadataListItem>}
+              </MetadataList>
             </VStack>
-            <Token color={STATUS_TOKEN[c.status]} label={STATUS_LABEL[c.status].en} />
-          </HStack>
 
-          <MetadataList columns="multi" orientation="vertical">
-            <MetadataListItem label="Assigned to">{c.assignedTo ? c.assignedTo.en : 'Not yet assigned'}</MetadataListItem>
-            <MetadataListItem label="Registered mobile">••••••{c.mobile.slice(-4)}</MetadataListItem>
-            <MetadataListItem label="Department">{DEPARTMENT.name}</MetadataListItem>
-            <MetadataListItem label="Next follow-up">{f ? `${fmtDate(f.date, 'en')} · ${windowById(f.windowId)?.label}` : 'None scheduled'}</MetadataListItem>
-            {review && <MetadataListItem label="Review period">until {fmtDate(eligibleOn(c), 'en')}: routine status enquiries not yet eligible</MetadataListItem>}
-          </MetadataList>
-
-          <HStack gap={2} wrap="wrap">
-            <Button variant="primary" icon={<Icon icon={PhoneIcon} />} label="Start simulated follow-up call" onClick={() => startCall(c.id, 'outbound')} />
-            <Button icon={<Icon icon={PhoneIcon} />} label="Simulate citizen calling in" onClick={() => startCall(c.id, 'inbound')} />
-          </HStack>
+            <div className="mv-actions" role="group" aria-label="Actions for this grievance">
+              <Button variant="primary" icon={<Icon icon={PhoneIcon} />} label="Start simulated follow-up call" onClick={() => startCall(c.id, 'outbound')} />
+              <Button icon={<Icon icon={PhoneIcon} />} label="Simulate citizen calling in" onClick={() => startCall(c.id, 'inbound')} />
+              <Button variant="ghost" label="Record an official update" onClick={() => setTab('records')} />
+              <Button variant="ghost" label="Schedule a follow-up" onClick={() => setTab('calls')} />
+            </div>
+          </div>
 
           {c.status === 'awaiting_confirmation' && (
             <Banner

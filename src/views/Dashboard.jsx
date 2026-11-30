@@ -262,6 +262,21 @@ export default function Dashboard({ mode = 'light', onMode = () => {} }) {
           start={queue}
           content={
             <LayoutContent padding={0}>
+              {/* queue overview: real counts from the store (no trends, no invented figures); a tile filters the queue */}
+              <div className="mv-kpis" role="group" aria-label="Queue overview">
+                {FILTERS.map((f) => (
+                  <button
+                    key={f.value}
+                    type="button"
+                    className={`mv-kpi${filter === f.value ? ' is-active' : ''}`}
+                    aria-pressed={filter === f.value}
+                    onClick={() => setFilter(f.value)}
+                  >
+                    <span className="mv-kpi-value">{counts[f.value]}</span>
+                    <span className="mv-kpi-label">{f.label}</span>
+                  </button>
+                ))}
+              </div>
               {/* a readable column on wide screens instead of text stretched across 1900 px */}
               <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
             </LayoutContent>
