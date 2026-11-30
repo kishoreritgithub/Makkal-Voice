@@ -21,6 +21,8 @@
     "@astryxdesign/cli": "^0.7.17",
     "@astryxdesign/core": "^0.7.17",
     "@astryxdesign/theme-neutral": "^0.7.17",
+    "@fontsource/public-sans": "^5.3.0",
+    "@fontsource/sora": "^5.3.0",
     "@stylexjs/stylex": "^0.19.2",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^5.4.11"
