@@ -33,9 +33,11 @@ typed box, keypad and buttons.
 
 The clock is fixed at **26 Nov 2026, 10:15** so every line is reproducible.
 
-1. **Sign in, then the dashboard.** *Sign in as Department Official* (demo account, no password). The navy
-   sidebar holds the queue filters (follow-ups due, needs review, awaiting citizen, update awaited).
-   Open `TN-2026-04817` (water, Tamil).
+1. **Sign in, then the dashboard.** *Sign in as Department Official* (demo account, no password). The
+   Dashboard shows counts, a status chart, language and call-outcome bars, follow-ups, statements to review and
+   recent activity, all computed from the demo records (no trends or invented rates). The navy sidebar's
+   *Grievance management* items open the queue (all, follow-ups due, needs review, awaiting citizen, update
+   awaited). Open `TN-2026-04817` (water, Tamil).
 2. **Official publishes an update.** Pick "Work has started" → *Review & publish* → a confirmation box
    explains exactly what will happen → *Publish update*. (Voice: "Dictate a note", then edit and confirm.)
 3. **Start simulated follow-up call.** The call rings first ("Calling the registered number…"); you play the

@@ -31,6 +31,7 @@ import DemoBanner from '../components/DemoBanner.jsx'
 import PhoneIcon from '../components/PhoneIcon.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Detail from './Detail.jsx'
+import Overview from './Overview.jsx'
 import CallScreen from './CallScreen.jsx'
 
 // ------------------------------------------------------------------ official voice bar
@@ -96,6 +97,7 @@ function VoiceBar({ onCommand }) {
 // The navigation items are the queue filters that exist in this prototype; nothing links to a page
 // that is not built.
 const NAV_ICON_PATHS = {
+  dashboard: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
   all: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
   due: ['M12 4a8 8 0 100 16 8 8 0 000-16z', 'M12 8v4l3 2'],
   review: ['M9 3h6v3H9z', 'M7 5H5v16h14V5h-2', 'M9 14l2 2 4-4'],
@@ -110,9 +112,9 @@ function NavIcon({ name }) {
   )
 }
 
-function Sidebar({ filter, onFilter, counts, mode, onMode, onReset, onSignOut }) {
+function Sidebar({ view, onOverview, filter, onFilter, counts, mode, onMode, onReset, onSignOut }) {
   return (
-    <nav className="mv-side" aria-label="Grievance views">
+    <nav className="mv-side" aria-label="Main navigation">
       <div className="mv-brand">
         <span className="mv-logo"><PhoneIcon width="20" height="20" /></span>
         <span className="mv-brand-text">
@@ -121,14 +123,28 @@ function Sidebar({ filter, onFilter, counts, mode, onMode, onReset, onSignOut })
         </span>
       </div>
 
-      <p className="mv-side-label">Grievances</p>
+      <p className="mv-side-label">Overview</p>
+      <ul className="mv-nav">
+        <li>
+          <button
+            type="button"
+            className={`mv-nav-item${view === 'overview' ? ' is-active' : ''}`}
+            aria-current={view === 'overview' ? 'page' : undefined}
+            onClick={onOverview}
+          >
+            <span className="mv-nav-label"><NavIcon name="dashboard" /><span>Dashboard</span></span>
+          </button>
+        </li>
+      </ul>
+
+      <p className="mv-side-label">Grievance management</p>
       <ul className="mv-nav">
         {FILTERS.map((f) => (
           <li key={f.value}>
             <button
               type="button"
-              className={`mv-nav-item${filter === f.value ? ' is-active' : ''}`}
-              aria-current={filter === f.value ? 'page' : undefined}
+              className={`mv-nav-item${view === 'work' && filter === f.value ? ' is-active' : ''}`}
+              aria-current={view === 'work' && filter === f.value ? 'page' : undefined}
               onClick={() => onFilter(f.value)}
             >
               <span className="mv-nav-label"><NavIcon name={f.value} /><span>{f.label}</span></span>
@@ -176,6 +192,7 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
   useEffect(() => store.subscribe(() => setTick((x) => x + 1)), [])
   const st = store.getState()
   const [filter, setFilter] = useState('all')
+  const [view, setView] = useState('overview') // 'overview' dashboard | 'work' queue + grievance
   const [selId, setSelId] = useState(st.complaints[0].id)
   const [call, setCall] = useState(null)
   const [pending, setPending] = useState(null)
@@ -196,23 +213,23 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
       case 'find': {
         const c = byId(cmd.id)
         if (!c) return { tone: 'warn', text: `I found no grievance ${cmd.id}.` }
-        setFilter('all'); setSelId(c.id)
+        setFilter('all'); setSelId(c.id); setView('work')
         return { tone: 'ok', text: `Opened ${c.id} (${TYPES[c.type].en}). Opening is read-only; nothing was changed.` }
       }
       case 'filter': {
-        setFilter(cmd.filter)
+        setFilter(cmd.filter); setView('work')
         const n = st.complaints.filter((c) => matches(cmd.filter, c, st)).length
         return { tone: 'ok', text: `Showing “${FILTERS.find((f) => f.value === cmd.filter).label}”: ${n} grievance${n === 1 ? '' : 's'}.` }
       }
       case 'call': {
         const c = byId(cmd.id) || sel
-        setSelId(c.id)
+        setSelId(c.id); setView('work')
         startCall(c.id, 'outbound')
         return { tone: 'ok', text: `Starting a simulated follow-up call for ${c.id}.` }
       }
       case 'schedule': {
         const c = byId(cmd.id) || sel
-        setSelId(c.id)
+        setSelId(c.id); setView('work')
         const date = cmd.when === 'today' ? TODAY : cmd.when === 'next_week' ? addWorkingDays(TODAY, 5) : nextWorkingDay(TODAY)
         ask({
           title: 'Schedule this follow-up?',
@@ -223,7 +240,7 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
         return { tone: 'warn', text: 'I have not scheduled anything yet. Confirm the box on screen to save it.' }
       }
       case 'dictate':
-        setDictation((n) => n + 1)
+        setDictation((n) => n + 1); setView('work')
         return { tone: 'ok', text: `Dictating into the update box for ${sel.id}. It is only a draft until you review and confirm.` }
       case 'confirm':
         if (!pending) return { tone: 'muted', text: 'There is nothing waiting for confirmation.' }
@@ -238,26 +255,34 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
     }
   }
 
-  const header = (
-    <LayoutHeader hasDivider padding={3}>
-      <HStack gap={5} vAlign="start" wrap="wrap">
-        <VStack gap={0}>
-          <Heading level={1}>Grievance follow-up</Heading>
-          <Text type="supporting" color="secondary" display="block">
-            Grievances already on the portal · <span lang="ta">மக்கள் குரல்</span>
-          </Text>
-        </VStack>
-        <div className="mv-grow mv-voice"><VoiceBar onCommand={onCommand} /></div>
-        <VStack gap={2} align="end">
-          <HStack gap={1} wrap="wrap" justify="end">
-            <Token size="sm" color="orange" label="Simulated" />
-            {/* a missing key is a normal fallback, not a warning: neutral when unset, green when configured */}
-            <Token size="sm" color={services?.sarvam ? 'green' : 'gray'} label={`Speech: ${services == null ? '…' : services.sarvam ? 'Sarvam' : 'key not set → browser speech'}`} />
-            <Token size="sm" color={services?.claude ? 'green' : 'gray'} label={`AI: ${services == null ? '…' : services.claude ? 'Claude' : 'key not set → rule-based'}`} />
-          </HStack>
-        </VStack>
-      </HStack>
-    </LayoutHeader>
+  const pendingReviews = st.statements.filter((s) => s.review === 'pending').length
+  // top bar (team's design): search/command box, notifications, role, signed-in official
+  const topbar = (
+    <header className="mv-topbar">
+      <div className="mv-voice mv-top-search"><VoiceBar onCommand={onCommand} /></div>
+      <div className="mv-top-right">
+        {/* a missing key is a normal fallback, not a warning: neutral when unset, green when configured */}
+        <Token size="sm" color={services?.sarvam ? 'green' : 'gray'} label={`Speech: ${services == null ? '…' : services.sarvam ? 'Sarvam' : 'key not set → browser'}`} />
+        <Token size="sm" color={services?.claude ? 'green' : 'gray'} label={`AI: ${services == null ? '…' : services.claude ? 'Claude' : 'key not set → rules'}`} />
+        <button
+          type="button"
+          className="mv-bell"
+          aria-label={`${pendingReviews} citizen statement${pendingReviews === 1 ? '' : 's'} waiting for review`}
+          title="Citizen statements waiting for review"
+          onClick={() => { setFilter('review'); setView('work') }}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6" /><path d="M10 19a2 2 0 004 0" />
+          </svg>
+          {pendingReviews > 0 && <span className="mv-bell-count">{pendingReviews}</span>}
+        </button>
+        <span className="mv-role">Department Official</span>
+        <span className="mv-me">
+          <span className="mv-avatar is-navy" aria-hidden="true">DO</span>
+          <span className="mv-brand-text"><b>{OFFICIAL}</b><small>Department Official</small></span>
+        </span>
+      </div>
+    </header>
   )
 
   const queue = (
@@ -314,40 +339,40 @@ export default function Dashboard({ mode = 'light', onMode = () => {}, onSignOut
       <DemoBanner />
       <div className="mv-shell">
         <Sidebar
+          view={view}
+          onOverview={() => setView('overview')}
           filter={filter}
-          onFilter={setFilter}
+          onFilter={(v) => { setFilter(v); setView('work') }}
           counts={counts}
           mode={mode}
           onMode={onMode}
           onReset={() => { store.reset(); setSelId(store.getState().complaints[0].id) }}
           onSignOut={onSignOut}
         />
-        <div className="mv-frame">
-          <Layout
-            header={header}
-            start={queue}
-            content={
-              <LayoutContent padding={0}>
-                {/* queue overview: real counts from the store (no trends, no invented figures); a tile filters the queue */}
-                <div className="mv-kpis" role="group" aria-label="Queue overview">
-                  {FILTERS.map((f) => (
-                    <button
-                      key={f.value}
-                      type="button"
-                      className={`mv-kpi${filter === f.value ? ' is-active' : ''}`}
-                      aria-pressed={filter === f.value}
-                      onClick={() => setFilter(f.value)}
-                    >
-                      <span className="mv-kpi-value">{counts[f.value]}</span>
-                      <span className="mv-kpi-label">{f.label}</span>
-                    </button>
-                  ))}
-                </div>
-                {/* a readable column on wide screens instead of text stretched across 1900 px */}
-                <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
-              </LayoutContent>
-            }
-          />
+        <div className="mv-main">
+          {topbar}
+          <div className="mv-frame">
+            {view === 'overview' ? (
+              <div className="mv-page-scroll">
+                <Overview
+                  st={st}
+                  counts={counts}
+                  onOpen={(id) => { setFilter('all'); setSelId(id); setView('work') }}
+                  onFilter={(v) => { setFilter(v); setView('work') }}
+                />
+              </div>
+            ) : (
+              <Layout
+                start={queue}
+                content={
+                  <LayoutContent padding={0}>
+                    {/* a readable column on wide screens instead of text stretched across 1900 px */}
+                    <div className="mv-detail"><Detail c={sel} st={st} ask={ask} startCall={startCall} dictationSignal={dictation} /></div>
+                  </LayoutContent>
+                }
+              />
+            )}
+          </div>
         </div>
       </div>
       {pending && <ConfirmDialog {...pending} onCancel={() => setPending(null)} onConfirm={() => { pending.onConfirm(); setPending(null) }} />}
