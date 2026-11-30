@@ -37,15 +37,18 @@ The clock is fixed at **26 Nov 2026, 10:15** so every line is reproducible.
    Open `TN-2026-04817` (water, Tamil).
 2. **Official publishes an update.** Pick "Work has started" → *Review & publish* → a confirmation box
    explains exactly what will happen → *Publish update*. (Voice: "Dictate a note", then edit and confirm.)
-3. **📞 Start simulated follow-up call.** The AI calls in the grievance's language (Tamil). The opening is
-   generic; nothing about the grievance is said until the person confirms identity and gives the last four
-   digits of the registered mobile (`4821`, "naalu ettu rendu onnu" works). It then explains the latest
-   **official** update, translated, with the officer's original text underneath.
+3. **Start simulated follow-up call.** The call rings first ("Calling the registered number…"); you play the
+   citizen, so choose *Citizen answers* (or *No answer* to see the retry path). The AI speaks the grievance's
+   language (Tamil). The opening is generic; nothing about the grievance is said until the person confirms
+   identity and gives the last four digits of the registered mobile (`4821`, typed, on the keypad, or spoken as
+   "naalu ettu rendu onnu"). It then explains the latest **official** update, translated, with the officer's
+   original text underneath.
 4. **Citizen adds information.** "Yes" → speaks freely → the AI asks one relevant follow-up, repeats back
    what it understood, and says it is *not an official update* before saving.
-5. **Back on the dashboard**: the citizen's words are in their own amber panel ("NOT official updates ·
-   pending official review"), separate from the blue Official record; plus the call log with transcript and
-   an auto-generated summary, and the audit trail.
+5. **Back on the dashboard** (*Records* tab): the citizen's words are in their own card, "Citizen's own
+   statements", with a dashed edge and an orange "Not official · pending review" tag. It sits beside the
+   solid-edged **Official record** card and never changes it. The *Calls & follow-up* tab has the call log with
+   transcript and an auto-generated summary, and the *Audit trail* tab lists every action.
 6. **Closing rule.** Open `TN-2026-03961` (garbage, Hindi): officials marked the work complete, but it
    stays open until the citizen **explicitly confirms** on a call. "Haan" → resolved. "Nahi" → the
    explanation goes to an official for review and the grievance stays open.
