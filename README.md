@@ -69,6 +69,9 @@ retries in the next window, escalating after the third.
 | `TN-2026-06102` pension | English | 6650 | received, unassigned |
 | `TN-2026-07003` drainage | Tamil | 7003 | inside the review period |
 
+The full workflow, with diagrams for the grievance lifecycle, the outbound and inbound calls and every failure path,
+is in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
 ## Rules the code enforces (and tests cover)
 
 * **No invention.** Every spoken status line is a fixed template filled from stored fields. An update is
